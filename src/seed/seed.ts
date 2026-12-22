@@ -151,6 +151,8 @@ async function seed() {
   }
   // The demo patient always has something ahead
   visit(doctors[4], patients[0], dayAt(2), ["13:00", "13:30"], "confirmed", true);
+  // and the demo doctor always has a queue, at hours outside the regular grid
+  for (const [offset, person, start, end] of [[1, 0, "12:00", "12:30"], [2, 2, "13:00", "13:30"], [4, 3, "16:00", "16:30"], [6, 5, "12:00", "12:30"]] as const) visit(doctors[0], patients[person], dayAt(offset), [start, end], "confirmed", offset !== 2);
 
   await Slot.insertMany(slots);
   await Appointment.insertMany(appointments);

@@ -92,7 +92,10 @@ async function seed() {
     const base = { doctorId: doc._id, doctorName: doc.name, clinicName: doc.clinic, date, startTime: start, endTime: end, fee: doc.fee, mode };
     slots.push({ _id: slotId, ...base, startMin: toMinutes(start), endMin: toMinutes(end), status: "booked", appointmentId: _id });
     const done = status === "completed";
-    const reviewed = done && random() < 0.62;
+    // Each patient reviews a doctor once, and no comment repeats under the same doctor
+    const mine = reviews.filter((r) => String(r.doctorId) === String(doc._id));
+    const fresh = REVIEWS.filter(([r, text]) => r >= (doc.quality >= 4.7 ? 4 : 3) && !mine.some((m) => m.comment === text));
+    const reviewed = done && fresh.length > 0 && !mine.some((m) => String(m.patientId) === String(person._id)) && random() < 0.7;
     appointments.push({
       _id, reference, ...base, slotId, patientId: person._id, patientName: person.name, patientEmail: person.email, contactPhone: person.phone, doctorTitle: doc.title, doctorLicense: doc.license,
       department: doc.department, symptoms: c.symptoms, medicalHistory: c.history, status, paymentStatus: "Paid", slotLocked: true,
@@ -107,8 +110,7 @@ async function seed() {
       method: pick(["BKASH-BKash", "VISA-Dutch Bangla", "NAGAD-Nagad", "MASTER-City Bank"]), paidAt, createdAt: paidAt, updatedAt: paidAt,
     });
     if (reviewed) {
-      const good = REVIEWS.filter(([r]) => (doc.quality >= 4.7 ? r >= 4 : r >= 3));
-      const [rating, comment] = pick(good);
+      const [rating, comment] = pick(fresh);
       const when = new Date(at(date, end).getTime() + 5 * 3_600_000);
       reviews.push({ appointmentId: _id, doctorId: doc._id, doctorName: doc.name, patientId: person._id, patientName: person.name, rating, comment, createdAt: when, updatedAt: when });
     }
@@ -126,7 +128,7 @@ async function seed() {
       const key = `${doc._id}${date}${time[0]}`;
       if (taken.has(key)) continue;
       taken.add(key);
-      visit(doc, random() < 0.2 ? patients[0] : pick(patients), date, time, "completed", random() < 0.55);
+      visit(doc, pick(patients), date, time, "completed", random() < 0.55);
     }
   }
 

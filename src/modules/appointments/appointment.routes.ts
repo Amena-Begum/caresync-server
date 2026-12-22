@@ -95,11 +95,11 @@ appointmentRouter.get("/queue", verifyOperator, async (req, res) => {
   res.json({ success: true, data });
 });
 
-/** Loads an appointment only for its patient, its doctor or an admin. */
+/** Loads an appointment only for its patient or its doctor. Admins use /api/admin/appointments, which leaves out medical details. */
 async function accessible(id: string, user: AuthUser | undefined) {
   const appointment = await Appointment.findById(assertObjectId(id, "appointment id")).lean<AppointmentDoc>();
   if (!appointment || !user) throw notFound("Appointment not found.");
-  if (user.role === "admin" || String(appointment.patientId) === user.id) return appointment;
+  if (String(appointment.patientId) === user.id) return appointment;
   if (user.role === "operator" && appointment.paymentStatus === "Paid") {
     const me = await ownDoctor(user);
     if (String(me._id) === String(appointment.doctorId)) return appointment;

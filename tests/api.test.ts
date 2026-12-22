@@ -153,6 +153,13 @@ test("a forged payment callback confirms nothing", async () => {
   assert.equal((await Appointment.findById(booked.json.appointmentId).lean())!.status, "pending");
 });
 
+test("medical details stay between patient and doctor", async () => {
+  const visit = (await Appointment.findOne({ status: "completed" }).lean())!;
+  assert.equal((await call(`/api/appointments/${visit._id}`, "admin")).status, 404);
+  const { data } = (await call("/api/admin/appointments", "admin")).json;
+  for (const field of ["symptoms", "medicalHistory", "diagnosis", "prescription", "notes"]) assert.ok(!(field in data[0]), field);
+});
+
 test("admins cannot lock themselves out, unknown routes are 404", async () => {
   const id = String((await User.findOne({ email: "admin@caresync.com" }).lean())!._id);
   assert.equal((await call(`/api/admin/users/${id}`, "admin", "PATCH", { role: "patient", isSuspended: true })).status, 409);

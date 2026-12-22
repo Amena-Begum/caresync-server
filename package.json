@@ -1,0 +1,36 @@
+{
+  "name": "caresync-server",
+  "version": "1.0.0",
+  "description": "CareSync REST API: Express 5, TypeScript, MongoDB, SSLCommerz, Gemini",
+  "main": "src/index.ts",
+  "scripts": {
+    "dev": "tsx watch src/local.ts",
+    "start": "tsx src/local.ts",
+    "typecheck": "tsc --noEmit",
+    "seed": "tsx src/seed/seed.ts",
+    "test": "tsx --test tests/api.test.ts"
+  },
+  "author": "Amena Begum",
+  "license": "MIT",
+  "type": "module",
+  "dependencies": {
+    "@google/genai": "^3.12.0",
+    "cors": "^2.8.6",
+    "dotenv": "^18.0.10",
+    "express": "^5.3.0",
+    "jose": "^6.2.18",
+    "mongoose": "^9.12.3",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@types/cors": "^2.8.19",
+    "@types/express": "^5.0.6",
+    "@types/node": "^26.6.6",
+    "better-auth": "^1.7.27",
+    "tsx": "^4.23.15",
+    "typescript": "^7.0.2"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

@@ -17,7 +17,7 @@ export const newTransactionId = () => `CSTX${Date.now().toString(36).toUpperCase
  * confirmed appointment. The slot is then claimed with one atomic update, so of two patients
  * pressing "pay" together only one gets through. The unique index on appointments is the last guard.
  */
-export async function holdSlot(slotId: Types.ObjectId | string, appointmentId: Types.ObjectId) {
+export async function holdSlot(slotId: Types.ObjectId | string, appointmentId: Types.ObjectId, patientId?: string) {
   const slot = await Slot.findById(slotId).lean<SlotDoc>();
   if (!slot) throw conflict("This slot is no longer offered. Please choose another one.");
   if (isPast(slot.date, slot.startMin)) throw conflict("This slot has already started. Please choose a later one.");
@@ -36,6 +36,7 @@ export async function holdSlot(slotId: Types.ObjectId | string, appointmentId: T
     { status: "held", heldUntil: new Date(Date.now() + HOLD_MINUTES * 60_000), appointmentId },
     { returnDocument: "before" },
   ).lean<SlotDoc>();
+  if (!claimed && slot.status === "held" && patientId && (await Appointment.exists({ _id: slot.appointmentId, patientId, status: "pending" }))) throw conflict("You are already holding this time. Open My Appointments to finish the payment or cancel it.");
   if (!claimed) throw conflict(slot.status === "held" ? "Another patient is paying for this slot right now. Please choose another one or try again shortly." : TAKEN);
 
   // An earlier, unpaid booking whose hold ran out loses its place

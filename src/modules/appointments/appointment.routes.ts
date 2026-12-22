@@ -33,7 +33,7 @@ appointmentRouter.post("/", verifyPatient, async (req, res) => {
   if (!doctor) throw notFound("This specialist is not taking appointments.");
 
   const _id = new Types.ObjectId();
-  await holdSlot(slot._id, _id);
+  await holdSlot(slot._id, _id, req.user!.id);
   try {
     const created = await Appointment.create({
       _id,

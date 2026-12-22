@@ -99,6 +99,8 @@ test("challenge 2: a confirmed slot can never be booked or confirmed again", asy
   const body = { slotId: String(slot!._id), contactPhone: "+880 1711 000 000", symptoms: "Automated confirmed slot test" };
   const first = await call("/api/appointments", "patient", "POST", body);
   created.push(first.json.appointmentId);
+  // The same patient trying again in another tab is told it is their own hold
+  assert.match((await call("/api/appointments", "patient", "POST", body)).json.message, /already holding this time/);
   const payment = (await Payment.findOne({ appointmentId: first.json.appointmentId }).lean<PaymentDoc>())!;
   const paid = { validationId: "test", bankTransactionId: "test", method: "test" };
   assert.equal(await confirmPaidBooking(payment, paid), "confirmed");
